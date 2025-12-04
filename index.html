@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘 뭐 - 룰렛판</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .container {
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #e9d5ff, #fce7f3);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 42rem;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 2rem;
+            }
+        }
+
+        .title {
+            font-size: 1.875rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+        }
+
+        @media (min-width: 768px) {
+            .title {
+                font-size: 2.25rem;
+            }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-add {
+            padding: 0.25rem 0.75rem;
+            background: #10b981;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .btn-add:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .btn-remove {
+            padding: 0.75rem;
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-remove:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        .btn-spin {
+            padding: 1rem 2rem;
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            color: white;
+            border-radius: 9999px;
+            font-size: 1.125rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-spin:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-reset {
+            padding: 1rem 1.5rem;
+            background: #6b7280;
+            color: white;
+            border-radius: 9999px;
+            font-size: 1.125rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-size: 1.125rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input:focus {
+            border-color: #c084fc;
+        }
+
+        .input:disabled {
+            background: #f3f4f6;
+        }
+
+        .wheel-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .arrow {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-top: -20px;
+            z-index: 20;
+        }
+
+        .wheel {
+            position: relative;
+            width: 18rem;
+            height: 18rem;
+        }
+
+        @media (min-width: 768px) {
+            .wheel {
+                width: 20rem;
+                height: 20rem;
+            }
+        }
+
+        .button-row {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .result {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(to right, #fbbf24, #fb923c);
+            border-radius: 1rem;
+            text-align: center;
+            animation: bounce 1s infinite;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (min-width: 768px) {
+            .result-text {
+                font-size: 1.875rem;
+            }
+        }
+
+        .footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: #4b5563;
+            font-size: 0.875rem;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(-5%);
+                animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+            }
+            50% {
+                transform: translateY(0);
+                animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+        
+        function RouletteWheel() {
+          const [items, setItems] = useState(['피자', '치킨', '중식', '한식', '일식']);
+          const [rotation, setRotation] = useState(0);
+          const [isSpinning, setIsSpinning] = useState(false);
+          const [result, setResult] = useState('');
+          const wheelRef = useRef(null);
+          const animationRef = useRef(null);
+
+          const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8'];
+
+          useEffect(() => {
+            if (isSpinning) {
+              const animate = () => {
+                setRotation(prev => prev + 8);
+                animationRef.current = requestAnimationFrame(animate);
+              };
+              animationRef.current = requestAnimationFrame(animate);
+            } else {
+              if (animationRef.current) {
+                cancelAnimationFrame(animationRef.current);
+              }
+            }
+
+            return () => {
+              if (animationRef.current) {
+                cancelAnimationFrame(animationRef.current);
+              }
+            };
+          }, [isSpinning]);
+
+          const handleInputChange = (index, value) => {
+            const newItems = [...items];
+            newItems[index] = value;
+            setItems(newItems);
+          };
+
+          const addItem = () => {
+            if (items.length < 10) {
+              setItems([...items, '']);
+            }
+          };
+
+          const removeItem = (index) => {
+            if (items.length > 2) {
+              const newItems = items.filter((_, i) => i !== index);
+              setItems(newItems);
+            }
+          };
+
+          const spinWheel = () => {
+            const validItems = items.filter(item => item.trim() !== '');
+            if (validItems.length === 0) {
+              alert('최소 1개 이상의 항목을 입력해주세요!');
+              return;
+            }
+
+            if (isSpinning) {
+              setIsSpinning(false);
+              
+              setTimeout(() => {
+                const normalizedRotation = rotation % 360;
+                const segmentAngle = 360 / validItems.length;
+                const adjustedRotation = (360 - normalizedRotation) % 360;
+                const selectedIndex = Math.floor(adjustedRotation / segmentAngle) % validItems.length;
+                
+                setResult(validItems[selectedIndex]);
+              }, 100);
+            } else {
+              setIsSpinning(true);
+              setResult('');
+            }
+          };
+
+          const reset = () => {
+            setRotation(0);
+            setResult('');
+            setIsSpinning(false);
+          };
+
+          const validItems = items.filter(item => item.trim() !== '');
+          const segmentAngle = 360 / (validItems.length || 1);
+
+          return (
+            <div className="container">
+              <div className="card">
+                <h1 className="title">🎲 오늘 뭐?</h1>
+
+                <div style={{marginBottom: '1.5rem'}}>
+                  <div className="section-header">
+                    <h2 className="section-title">항목 입력 ({items.length}개)</h2>
+                    <button
+                      onClick={addItem}
+                      disabled={isSpinning || items.length >= 10}
+                      className="btn btn-add"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                      추가
+                    </button>
+                  </div>
+                  
+                  <div>
+                    {items.map((item, index) => (
+                      <div key={index} className="input-row">
+                        <input
+                          type="text"
+                          value={item}
+                          onChange={(e) => handleInputChange(index, e.target.value)}
+                          placeholder={`항목 ${index + 1}`}
+                          disabled={isSpinning}
+                          className="input"
+                        />
+                        {items.length > 2 && (
+                          <button
+                            onClick={() => removeItem(index)}
+                            disabled={isSpinning}
+                            className="btn btn-remove"
+                          >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="wheel-container">
+                  <div className="arrow">
+                    <svg width="40" height="50" viewBox="0 0 40 50" style={{filter: 'drop-shadow(0 20px 25px rgba(0, 0, 0, 0.15))'}}>
+                      <polygon points="20,50 0,0 40,0" fill="#DC2626" stroke="#991B1B" strokeWidth="2"/>
+                      <circle cx="20" cy="45" r="4" fill="#FCD34D"/>
+                    </svg>
+                  </div>
+
+                  <div className="wheel">
+                    <svg
+                      ref={wheelRef}
+                      viewBox="0 0 200 200"
+                      style={{ 
+                        width: '100%',
+                        height: '100%',
+                        transform: `rotate(${rotation}deg)`
+                      }}
+                    >
+                      <circle cx="100" cy="100" r="95" fill="#fff" stroke="#333" strokeWidth="3"/>
+                      
+                      {validItems.map((item, index) => {
+                        const startAngle = (index * segmentAngle - 90) * (Math.PI / 180);
+                        const endAngle = ((index + 1) * segmentAngle - 90) * (Math.PI / 180);
+                        const largeArc = segmentAngle > 180 ? 1 : 0;
+
+                        const x1 = 100 + 95 * Math.cos(startAngle);
+                        const y1 = 100 + 95 * Math.sin(startAngle);
+                        const x2 = 100 + 95 * Math.cos(endAngle);
+                        const y2 = 100 + 95 * Math.sin(endAngle);
+
+                        const midAngle = (startAngle + endAngle) / 2;
+                        const textX = 100 + 60 * Math.cos(midAngle);
+                        const textY = 100 + 60 * Math.sin(midAngle);
+                        const textRotation = (midAngle * 180 / Math.PI) + 90;
+
+                        return (
+                          <g key={index}>
+                            <path
+                              d={`M 100 100 L ${x1} ${y1} A 95 95 0 ${largeArc} 1 ${x2} ${y2} Z`}
+                              fill={colors[index % colors.length]}
+                              stroke="#fff"
+                              strokeWidth="2"
+                            />
+                            <text
+                              x={textX}
+                              y={textY}
+                              fill="#fff"
+                              fontSize="16"
+                              fontWeight="bold"
+                              textAnchor="middle"
+                              dominantBaseline="middle"
+                              transform={`rotate(${textRotation}, ${textX}, ${textY})`}
+                              style={{ pointerEvents: 'none', userSelect: 'none' }}
+                            >
+                              {item}
+                            </text>
+                          </g>
+                        );
+                      })}
+
+                      <circle cx="100" cy="100" r="15" fill="#333"/>
+                      <circle cx="100" cy="100" r="10" fill="#fff"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="button-row">
+                  <button onClick={spinWheel} className="btn btn-spin">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    {isSpinning ? '멈추기' : '돌리기'}
+                  </button>
+                  
+                  <button onClick={reset} disabled={isSpinning} className="btn btn-reset">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                {result && (
+                  <div className="result">
+                    <p className="result-text">🎉 {result} 🎉</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="footer">
+                <p>Made with ❤️ by Claude</p>
+              </div>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<RouletteWheel />);
+    </script>
+</body>
+</html>
